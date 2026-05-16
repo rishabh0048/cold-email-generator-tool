@@ -1,0 +1,226 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "e95fa2c8-ba0c-4253-ac38-3edd2f16fcbb",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import chromadb\n",
+    "\n",
+    "chroma_client = chromadb.Client()\n",
+    "collection = chroma_client.create_collection(name=\"my_collection\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "33135a99-1f98-4157-bda2-76fbbacadb34",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "collection.add(\n",
+    "    documents=[\n",
+    "        \"This document is about New York\",\n",
+    "        \"This document is about Delhi\"\n",
+    "    ],\n",
+    "    ids=[\"id1\", \"id2\"],\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "0ae3c5f1-3bee-4c87-b567-fde514a48d5b",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'ids': ['id1', 'id2'],\n",
+       " 'embeddings': None,\n",
+       " 'documents': ['This document is about New York',\n",
+       "  'This document is about Delhi'],\n",
+       " 'uris': None,\n",
+       " 'included': ['metadatas', 'documents'],\n",
+       " 'data': None,\n",
+       " 'metadatas': [None, None]}"
+      ]
+     },
+     "execution_count": 3,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "all_docs = collection.get()\n",
+    "all_docs"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "6b92106a-bfad-42ba-a819-0e3b8a188598",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'ids': ['id1'],\n",
+       " 'embeddings': None,\n",
+       " 'documents': ['This document is about New York'],\n",
+       " 'uris': None,\n",
+       " 'included': ['metadatas', 'documents'],\n",
+       " 'data': None,\n",
+       " 'metadatas': [None]}"
+      ]
+     },
+     "execution_count": 4,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "documents = collection.get(ids=[\"id1\"])\n",
+    "documents"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "a1d6fae0-80d4-4cc0-b061-67147293d727",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'ids': [['id2', 'id1']],\n",
+       " 'embeddings': None,\n",
+       " 'documents': [['This document is about Delhi',\n",
+       "   'This document is about New York']],\n",
+       " 'uris': None,\n",
+       " 'included': ['metadatas', 'documents', 'distances'],\n",
+       " 'data': None,\n",
+       " 'metadatas': [[None, None]],\n",
+       " 'distances': [[1.5588479042053223, 1.8114912509918213]]}"
+      ]
+     },
+     "execution_count": 5,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "results = collection.query(\n",
+    "    query_texts=['Query is about chhole Bhature'],\n",
+    "    n_results=2\n",
+    ")\n",
+    "results"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "122d44e5-0c31-403e-a75f-5a6628beb343",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'ids': [],\n",
+       " 'embeddings': None,\n",
+       " 'documents': [],\n",
+       " 'uris': None,\n",
+       " 'included': ['metadatas', 'documents'],\n",
+       " 'data': None,\n",
+       " 'metadatas': []}"
+      ]
+     },
+     "execution_count": 6,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "collection.delete(ids=all_docs['ids'])\n",
+    "collection.get()\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "af298a50-a256-4a6a-8ebc-ebd355fcbcd1",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "collection.add(\n",
+    "    documents=[\n",
+    "        \"This document is about New York\",\n",
+    "        \"This document is about Delhi\"\n",
+    "    ],\n",
+    "    ids=[\"id1\", \"id2\"],\n",
+    "    metadatas=[\n",
+    "        {\"url\": \"https://en.wikipedia.org/wiki/New_York_City\"},\n",
+    "        {\"url\": \"https://en.wikipedia.org/wiki/Delhi\"}\n",
+    "    ]    \n",
+    ")\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "a0280ad4-33c0-42e2-a55b-f7f798c611bf",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'ids': [['id2', 'id1']],\n",
+       " 'embeddings': None,\n",
+       " 'documents': [['This document is about Delhi',\n",
+       "   'This document is about New York']],\n",
+       " 'uris': None,\n",
+       " 'included': ['metadatas', 'documents', 'distances'],\n",
+       " 'data': None,\n",
+       " 'metadatas': [[{'url': 'https://en.wikipedia.org/wiki/Delhi'},\n",
+       "   {'url': 'https://en.wikipedia.org/wiki/New_York_City'}]],\n",
+       " 'distances': [[1.5588479042053223, 1.8114913702011108]]}"
+      ]
+     },
+     "execution_count": 8,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "results = collection.query(\n",
+    "    query_texts=[\"Query is about chhole Bhature\"],\n",
+    "    n_results=2\n",
+    ")\n",
+    "results"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.2"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
